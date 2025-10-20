@@ -82,50 +82,6 @@ class GlobusNativeAppFlowManager(GlobusOAuthFlowManager):
           Optionally prefill the named grant label on the consent page
     """
 
-    def __init__(self, auth_client, requested_scopes=None,
-                 redirect_uri=None, state='_default', verifier=None,
-                 refresh_tokens=False, prefill_named_grant=None):
-        self.auth_client = auth_client
-
-        # set client_id, then check for validity
-        self.client_id = auth_client.client_id
-        if not self.client_id:
-            logger.error('Invalid auth_client ID to start Native App Flow: {}'
-                         .format(self.client_id))
-            raise ValueError(
-                'Invalid value for client_id. Got "{0}"'
-                .format(self.client_id))
-
-        # default to the default requested scopes
-        self.requested_scopes = requested_scopes or DEFAULT_REQUESTED_SCOPES
-
-        # default to `/v2/web/auth-code` on whatever environment we're looking
-        # at -- most typically it will be `https://auth.globus.org/`
-        self.redirect_uri = redirect_uri or (
-            slash_join(auth_client.base_url, '/v2/web/auth-code'))
-
-        # make a challenge and secret to keep
-        # if the verifier is provided, it will just be passed back to us, and
-        # if not, one will be generated
-        self.verifier, self.challenge = make_native_app_challenge(verifier)
-
-        # store the remaining parameters directly, with no transformation
-        self.refresh_tokens = refresh_tokens
-        self.state = state
-        self.prefill_named_grant = prefill_named_grant
-
-        logger.debug('Starting Native App Flow with params:')
-        logger.debug('auth_client.client_id={}'.format(auth_client.client_id))
-        logger.debug('redirect_uri={}'.format(self.redirect_uri))
-        logger.debug('refresh_tokens={}'.format(refresh_tokens))
-        logger.debug('state={}'.format(state))
-        logger.debug('requested_scopes={}'.format(self.requested_scopes))
-        logger.debug('verifier=<REDACTED>,challenge={}'.format(self.challenge))
-
-        if prefill_named_grant is not None:
-            logger.debug('prefill_named_grant={}'.format(
-                self.prefill_named_grant))
-
     def get_authorize_url(self, additional_params=None):
         """
         Start a Native App flow by getting the authorization URL to which users
