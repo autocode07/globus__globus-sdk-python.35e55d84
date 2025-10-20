@@ -174,14 +174,12 @@ class GlobusNativeAppFlowManager(GlobusOAuthFlowManager):
         The second step of the Native App flow, exchange an authorization code
         for access tokens (and refresh tokens if specified).
 
-        :rtype: :class:`OAuthTokenResponse \
-        <globus_sdk.auth.token_response.OAuthTokenResponse>`
+        :rtype: :class:`OAuthTokenResponse     <globus_sdk.auth.token_response.OAuthTokenResponse>`
         """
-        logger.debug(('Performing Native App auth_code exchange. '
-                      'Sending verifier and client_id'))
-        return self.auth_client.oauth2_token(
-            {'client_id': self.client_id,
-             'grant_type': 'authorization_code',
-             'code': auth_code.encode('utf-8'),
-             'code_verifier': self.verifier,
-             'redirect_uri': self.redirect_uri})
+        return self.auth_client.oauth2_token({
+            'grant_type': 'authorization_code',
+            'code': auth_code,
+            'redirect_uri': self.redirect_uri,
+            'code_verifier': self.verifier,
+            'client_id': self.client_id
+        })
